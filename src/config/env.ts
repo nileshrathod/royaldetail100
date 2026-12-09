@@ -1,7 +1,7 @@
 /**
  * Deployment & Environment Configuration
  * --------------------------------------
- * Separates the client-review demo domain (royaldetail100-demo.krusone.com)
+ * Separates the client-review demo domain (royaldetail100.krusone.com)
  * from the intended canonical production domain (www.royaldetail100.co.za).
  */
 
@@ -9,6 +9,7 @@ export type SiteEnvironment = 'demo' | 'staging' | 'production';
 
 export const PRODUCTION_CANONICAL_ORIGIN = 'https://www.royaldetail100.co.za';
 export const PRODUCTION_CANONICAL_HOST = 'www.royaldetail100.co.za';
+export const DEMO_CANONICAL_ORIGIN = 'https://royaldetail100.krusone.com';
 export const DEMO_SUBDOMAIN_HOST = 'royaldetail100.krusone.com';
 export const LEGACY_DEMO_SUBDOMAIN_HOST = 'royaldetail100-demo.krusone.com';
 
