@@ -1,0 +1,2 @@
+# SPA fallback for Cloudflare Pages and Netlify so nested routes resolve cleanly on refresh
+/* /index.html 200
