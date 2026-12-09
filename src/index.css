@@ -20,9 +20,9 @@
   --text-secondary: #494740;
   --text-muted: #6c6960;
 
-  --accent: #8f6d2e;
-  --accent-hover: #765822;
-  --accent-soft: rgba(143, 109, 46, 0.12);
+  --accent: #805f22;
+  --accent-hover: #694c19;
+  --accent-soft: rgba(128, 95, 34, 0.12);
   --accent-ink: #ffffff;
 
   --danger-bg: rgba(185, 28, 28, 0.08);
@@ -85,9 +85,9 @@
 }
 
 :root[data-accent="bronze"] {
-  --accent: #8c5a3c;
-  --accent-hover: #70452c;
-  --accent-soft: rgba(140, 90, 60, 0.12);
+  --accent: #825034;
+  --accent-hover: #683e26;
+  --accent-soft: rgba(130, 80, 52, 0.12);
   --accent-ink: #ffffff;
 }
 .dark[data-accent="bronze"] {

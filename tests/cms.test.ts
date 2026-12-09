@@ -248,3 +248,132 @@ test('DemoLocalStorageRepository loads verified Royal Detail 100 contact, hours,
   assert.equal(loaded.contact.hoursConfirmed, true);
   assert.equal(loaded.blogPosts.length, 9);
 });
+
+test('sanitizeCmsState neutralizes unsafe URLs across homePage, comparisons, navigation, contact, and blogPosts', async () => {
+  const { sanitizeCmsState } = await import('../src/utils/formatters');
+  const seed = cloneSeed();
+  const malicious = cloneSeed();
+  malicious.homePage.heroImage = 'javascript:alert(1)';
+  malicious.homePage.heroPrimaryCtaPath = '//evil.example/phish';
+  malicious.aboutPage.heroImage = 'data:image/svg+xml,<svg onload=alert(1)>';
+  malicious.contact.googleMapsDirectionsUrl = 'javascript:alert(document.cookie)';
+  malicious.comparisons[0].beforeImageUrl = 'javascript:alert(1)';
+  malicious.comparisons[0].afterImageUrl = 'data:text/html,<script>alert(1)</script>';
+  malicious.navigation.headerItems[0].path = '//evil.example/nav';
+  malicious.blogPosts[0].featuredImage = 'javascript:alert(1)';
+
+  const cleaned = sanitizeCmsState(malicious, seed);
+  assert.equal(cleaned.homePage.heroImage, seed.homePage.heroImage);
+  assert.equal(cleaned.homePage.heroPrimaryCtaPath, '/contact');
+  assert.equal(cleaned.aboutPage.heroImage, seed.aboutPage.heroImage);
+  assert.equal(cleaned.contact.googleMapsDirectionsUrl, '');
+  assert.equal(cleaned.comparisons[0].beforeImageUrl, '');
+  assert.equal(cleaned.comparisons[0].afterImageUrl, '');
+  assert.equal(cleaned.navigation.headerItems[0].path, '/');
+  assert.equal(cleaned.blogPosts[0].featuredImage, '');
+});
+
+test('static route generator produces full prerendered blog articles, /before-after alias, and environment-safe robots directives', async () => {
+  const {
+    buildAllStaticRouteSpecs,
+    generateRobotsTxtForEnv,
+    generateEnvSitemapXml,
+  } = await import('../src/utils/staticRouteHtml');
+  const seed = cloneSeed();
+
+  // Demo environment blocks search indexing
+  const demoRobots = generateRobotsTxtForEnv('demo', 'https://royaldetail100.krusone.com');
+  assert.ok(demoRobots.includes('Disallow: /'));
+  assert.ok(demoRobots.includes('Sitemap: https://royaldetail100.krusone.com/sitemap.xml'));
+
+  const demoSitemap = generateEnvSitemapXml(seed, 'https://royaldetail100.krusone.com');
+  assert.ok(demoSitemap.includes('<loc>https://royaldetail100.krusone.com/blog/what-is-auto-detailing</loc>'));
+  assert.equal(demoSitemap.includes('www.royaldetail100.co.za'), false);
+
+  const demoSpecs = buildAllStaticRouteSpecs(seed, 'https://royaldetail100.krusone.com', 'demo');
+  assert.ok(demoSpecs.every((s) => s.noIndex === true));
+  const beforeAfterSpec = demoSpecs.find((s) => s.routePath === '/before-after');
+  assert.ok(beforeAfterSpec);
+  assert.equal(beforeAfterSpec.canonicalPath, '/comparisons');
+  assert.equal(beforeAfterSpec.redirectTo, '/comparisons');
+
+  // Production environment allows public pages & published articles, blocks /admin & drafts
+  const prodRobots = generateRobotsTxtForEnv('production', 'https://www.royaldetail100.co.za');
+  assert.ok(prodRobots.includes('Allow: /'));
+  assert.ok(prodRobots.includes('Disallow: /admin'));
+
+  const prodSpecs = buildAllStaticRouteSpecs(seed, 'https://www.royaldetail100.co.za', 'production');
+  const articleSpec = prodSpecs.find((s) => s.routePath === '/blog/what-is-auto-detailing');
+  assert.ok(articleSpec);
+  assert.equal(articleSpec.noIndex, false);
+  assert.equal(articleSpec.ogType, 'article');
+  assert.ok(articleSpec.bodyHtml.includes('<h1>'));
+  assert.ok(articleSpec.bodyHtml.includes('<h2>'));
+  assert.ok(articleSpec.bodyHtml.includes('<img '));
+  assert.ok(articleSpec.jsonLdGraph.some((n) => n['@type'] === 'BlogPosting'));
+
+  const draftSpec = prodSpecs.find((s) => s.routePath === '/blog/ppf-cape-town');
+  assert.ok(draftSpec);
+  assert.equal(draftSpec.noIndex, true);
+
+  const adminSpec = prodSpecs.find((s) => s.routePath === '/admin');
+  assert.ok(adminSpec);
+  assert.equal(adminSpec.noIndex, true);
+});
+
+test('applyRouteSpecToHtml preserves critical head tags while updating title, meta, OG, JSON-LD, and prerendered article HTML', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { applyRouteSpecToHtml, buildAllStaticRouteSpecs } = await import(
+    '../src/utils/staticRouteHtml'
+  );
+  const templateHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+  const seed = cloneSeed();
+
+  const demoSpecs = buildAllStaticRouteSpecs(seed, 'https://royaldetail100.krusone.com', 'demo');
+  const articleSpec = demoSpecs.find((s) => s.routePath === '/blog/what-is-auto-detailing');
+  assert.ok(articleSpec);
+
+  const rendered = applyRouteSpecToHtml(
+    templateHtml,
+    articleSpec,
+    'https://royaldetail100.krusone.com'
+  );
+
+  // Critical head tags from index.html must never be stripped
+  assert.ok(rendered.includes('<meta charset="UTF-8" />'));
+  assert.ok(rendered.includes('<meta name="viewport" content="width=device-width, initial-scale=1.0" />'));
+  assert.ok(rendered.includes('<link rel="icon" href="/favicon.ico" sizes="48x48" />'));
+  assert.ok(rendered.includes('<link rel="icon" type="image/png" href="/favicon.png" sizes="192x192" />'));
+  assert.ok(rendered.includes('<link rel="apple-touch-icon" href="/apple-touch-icon.png" />'));
+  assert.ok(rendered.includes('<meta name="referrer" content="strict-origin-when-cross-origin" />'));
+  assert.ok(rendered.includes('rd100_theme_preference'));
+
+  // Authentic Royal Detail 100 logo must be configured as default and present locally
+  assert.equal(seed.siteSettings.logoUrl, '/src/assets/images/royal-detail-100-logo.webp');
+  assert.equal(
+    fs.existsSync(path.resolve(process.cwd(), 'src/assets/images/royal-detail-100-logo.webp')),
+    true
+  );
+
+  // Route-specific SEO metadata and prerendered content
+  assert.ok(rendered.includes('<meta name="robots" content="noindex, nofollow" />'));
+  assert.ok(
+    rendered.includes(
+      '<link rel="canonical" href="https://royaldetail100.krusone.com/blog/what-is-auto-detailing" />'
+    )
+  );
+  assert.ok(rendered.includes('<meta property="og:type" content="article" />'));
+  assert.ok(
+    rendered.includes(
+      '<meta property="og:url" content="https://royaldetail100.krusone.com/blog/what-is-auto-detailing" />'
+    )
+  );
+  assert.ok(rendered.includes('"@type":"BlogPosting"'));
+  assert.ok(rendered.includes('data-prerender="static"'));
+  assert.ok(rendered.includes('<h1>'));
+  assert.ok(rendered.includes('<h2>'));
+  assert.ok(rendered.includes('<img '));
+});
+
+

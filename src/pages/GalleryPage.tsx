@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { Camera, ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
-import { getVisiblePublicGalleryCategories } from '../utils/formatters';
+import { getVisiblePublicGalleryCategories, sanitizeSafeImageSrc } from '../utils/formatters';
 import { AUTHENTIC_PORTFOLIO_SLOTS } from '../data/gallery';
 import { SeoHead } from '../components/SeoHead';
 import { Breadcrumbs } from '../components/Breadcrumbs';
@@ -13,6 +13,8 @@ export function GalleryPage() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const lastFocusedTriggerRef = useRef<HTMLElement | null>(null);
 
   const publishedImages = useMemo(
     () =>
@@ -62,25 +64,38 @@ export function GalleryPage() {
   const activeLightboxItem =
     lightboxIndex !== null && filteredImages[lightboxIndex] ? filteredImages[lightboxIndex] : null;
 
-  const goPrev = () => {
+  const openLightbox = useCallback((idx: number) => {
+    lastFocusedTriggerRef.current = document.activeElement as HTMLElement | null;
+    setLightboxIndex(idx);
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    setLightboxIndex(null);
+    requestAnimationFrame(() => {
+      lastFocusedTriggerRef.current?.focus();
+    });
+  }, []);
+
+  const goPrev = useCallback(() => {
     setLightboxIndex((prev) => {
       if (prev === null || filteredImages.length === 0) return null;
       return (prev - 1 + filteredImages.length) % filteredImages.length;
     });
-  };
+  }, [filteredImages.length]);
 
-  const goNext = () => {
+  const goNext = useCallback(() => {
     setLightboxIndex((prev) => {
       if (prev === null || filteredImages.length === 0) return null;
       return (prev + 1) % filteredImages.length;
     });
-  };
+  }, [filteredImages.length]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
+    closeButtonRef.current?.focus();
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        setLightboxIndex(null);
+        closeLightbox();
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
         goPrev();
@@ -91,7 +106,7 @@ export function GalleryPage() {
     }
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  });
+  }, [lightboxIndex, closeLightbox, goPrev, goNext]);
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     touchStartX.current = event.touches[0]?.clientX ?? null;
@@ -201,9 +216,9 @@ export function GalleryPage() {
                     <div className="relative overflow-hidden">
                       <button
                         type="button"
-                        onClick={() => setLightboxIndex(idx)}
+                        onClick={() => openLightbox(idx)}
                         aria-label={`Open full viewer for ${item.title}`}
-                        className="block w-full text-left cursor-pointer"
+                        className="block w-full text-left cursor-pointer relative"
                       >
                         <StudioImage
                           src={item.imageUrl}
@@ -212,16 +227,13 @@ export function GalleryPage() {
                           className="border-0"
                           imgClassName="group-hover:scale-[1.03]"
                         />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setLightboxIndex(idx)}
-                        aria-label={`Inspect ${item.title}`}
-                        className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0B0B0D]/85 border border-white/15 text-xs font-medium text-[#F4F3EF] hover:border-[#C9A96E] transition-colors cursor-pointer"
-                      >
-                        <Maximize2 className="w-3.5 h-3.5 text-[#C9A96E]" aria-hidden="true" />
-                        <span>View</span>
+                        <span
+                          aria-hidden="true"
+                          className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0B0B0D]/85 border border-white/15 text-xs font-medium text-[#F4F3EF] group-hover:border-[#C9A96E] transition-colors"
+                        >
+                          <Maximize2 className="w-3.5 h-3.5 text-[#C9A96E]" aria-hidden="true" />
+                          <span>View</span>
+                        </span>
                       </button>
                     </div>
 
@@ -313,7 +325,7 @@ export function GalleryPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="gallery-lightbox-title"
-          onClick={() => setLightboxIndex(null)}
+          onClick={closeLightbox}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
           className="fixed inset-0 z-50 bg-[#0B0B0D]/92 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
@@ -346,8 +358,9 @@ export function GalleryPage() {
               </div>
 
               <button
+                ref={closeButtonRef}
                 type="button"
-                onClick={() => setLightboxIndex(null)}
+                onClick={closeLightbox}
                 aria-label="Close image viewer"
                 className="w-10 h-10 inline-flex items-center justify-center border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer shrink-0"
               >
@@ -358,8 +371,11 @@ export function GalleryPage() {
             {/* Viewport with Prev / Next Controls */}
             <div className="relative bg-[#0B0B0D] flex items-center justify-center">
               <img
-                src={activeLightboxItem.imageUrl}
+                src={sanitizeSafeImageSrc(activeLightboxItem.imageUrl)}
                 alt={activeLightboxItem.altText}
+                width={1200}
+                height={896}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full max-h-[65vh] object-contain mx-auto select-none"
               />

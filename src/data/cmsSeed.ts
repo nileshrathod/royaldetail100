@@ -15,6 +15,7 @@ export const ASSETS = {
   wrapAfter: '/src/assets/images/compare_wrap_after_1796839293708.jpg',
   interiorDetailing: '/src/assets/images/gallery_interior_detailing_1796839291139.jpg',
   wheelCeramic: '/src/assets/images/gallery_wheel_ceramic_1796839291492.jpg',
+  brandLogo: '/src/assets/images/royal-detail-100-logo.webp',
 } as const;
 
 export const INITIAL_CMS_STATE: CmsState = {
@@ -23,11 +24,10 @@ export const INITIAL_CMS_STATE: CmsState = {
   siteSettings: {
     businessName: 'Royal Detail 100',
     googleBusinessProfileName: 'Royal Detail 100',
-    logoUrl: '',
-    defaultSeoTitle:
-      'Royal Detail 100 | Automotive Detailing, PPF, Wraps & Ceramic Coating Cape Town',
+    logoUrl: ASSETS.brandLogo,
+    defaultSeoTitle: 'Royal Detail 100 | Detailing, PPF & Wraps Cape Town',
     defaultSeoDescription:
-      'Royal Detail 100 in Brackenfell, Cape Town specialises in automotive detailing, paint correction, paint protection film (PPF), vinyl wraps, and ceramic coating. Call or WhatsApp 067 815 7949.',
+      'Royal Detail 100 in Brackenfell, Cape Town offers automotive detailing, paint correction, PPF, vinyl wraps, and ceramic coating. Call 067 815 7949.',
     defaultOgImage: ASSETS.heroStudio,
     defaultTheme: 'dark',
     accentPreset: 'champagne',
@@ -700,20 +700,20 @@ export const INITIAL_CMS_STATE: CmsState = {
     {
       path: '/',
       label: 'Home',
-      seoTitle: 'Royal Detail 100 | Automotive Detailing, PPF, Wraps & Ceramic Coating Cape Town',
+      seoTitle: 'Royal Detail 100 | Detailing, PPF & Wraps Cape Town',
       metaDescription:
-        'Royal Detail 100 in Cape Town specialises in automotive detailing, paint correction, paint protection film (PPF), vinyl wraps, and ceramic coating. Request a quote.',
+        'Royal Detail 100 in Cape Town offers automotive detailing, paint correction, PPF, vinyl wraps, and ceramic coating. Request a tailored vehicle quote.',
       canonicalPath: '/',
       noIndex: false,
-      ogTitle: 'Royal Detail 100 | Automotive Detailing & Vehicle Protection Cape Town',
+      ogTitle: 'Royal Detail 100 | Detailing & Vehicle Protection Cape Town',
       ogDescription:
-        'Precision paint restoration, PPF, vinyl wraps, and ceramic coating in Brackenfell Industrial, Cape Town.',
+        'Precision paint restoration, PPF, vinyl wraps, and ceramic coating in Brackenfell, Cape Town.',
       ogImage: ASSETS.heroStudio,
     },
     {
       path: '/services',
       label: 'Services Overview',
-      seoTitle: 'Automotive Detailing & Protection Services Cape Town | Royal Detail 100',
+      seoTitle: 'Detailing, PPF & Wrap Services Cape Town | Royal Detail 100',
       metaDescription:
         'Compare all four Royal Detail 100 services in Cape Town: automotive detailing & paint correction, PPF, vinyl colour-change wraps, and ceramic coating.',
       canonicalPath: '/services',
@@ -776,7 +776,7 @@ export const INITIAL_CMS_STATE: CmsState = {
     {
       path: '/about',
       label: 'About Us',
-      seoTitle: 'About Royal Detail 100 | Automotive Detailing & Protection Cape Town',
+      seoTitle: 'About Royal Detail 100 | Detailing & Protection Cape Town',
       metaDescription:
         'Learn about Royal Detail 100 in Brackenfell, Cape Town — our methodical approach to paint correction, PPF, vinyl wraps, and ceramic coating.',
       canonicalPath: '/about',
@@ -791,7 +791,7 @@ export const INITIAL_CMS_STATE: CmsState = {
       label: 'Contact & Location',
       seoTitle: 'Contact & Booking | Royal Detail 100 Cape Town',
       metaDescription:
-        'Request a quote or book mobile automotive detailing, paint correction, PPF, vinyl wraps, or ceramic coating with Royal Detail 100 in Brackenfell, Cape Town. Call 067 815 7949.',
+        'Book automotive detailing, paint correction, PPF, vinyl wraps, or ceramic coating with Royal Detail 100 in Brackenfell, Cape Town. Call 067 815 7949.',
       canonicalPath: '/contact',
       noIndex: false,
       ogTitle: 'Contact Royal Detail 100 | Cape Town',

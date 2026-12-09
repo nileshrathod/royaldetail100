@@ -55,9 +55,17 @@ jobs:
           test -f dist/404.html
           test -f dist/.nojekyll
           test -f dist/CNAME
+          test -f dist/favicon.ico
+          test -f dist/favicon.png
+          test -f dist/apple-touch-icon.png
+          test -f dist/src/assets/images/royal-detail-100-logo.webp
           grep -qx "royaldetail100.krusone.com" dist/CNAME
+          grep -q "Disallow: /" dist/robots.txt
+          grep -q "https://royaldetail100.krusone.com/" dist/sitemap.xml
+          test -f dist/before-after/index.html
           test -f dist/blog/index.html
           test -f dist/blog/what-is-auto-detailing/index.html
+          grep -q "BlogPosting" dist/blog/what-is-auto-detailing/index.html
           test -f dist/src/assets/images/blog/auto-detailing-snow-foam-studio.webp
 
       - name: Configure GitHub Pages

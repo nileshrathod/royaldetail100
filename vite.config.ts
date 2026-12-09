@@ -3,76 +3,50 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {INITIAL_CMS_STATE} from './src/data/cmsSeed';
+import {
+  applyRouteSpecToHtml,
+  buildAllStaticRouteSpecs,
+  generateEnvSitemapXml,
+  generateRobotsTxtForEnv,
+} from './src/utils/staticRouteHtml';
 
-const STATIC_SPA_ROUTES = [
-  'services',
-  'services/detailing-paint-correction',
-  'services/paint-protection-film',
-  'services/vinyl-wraps',
-  'services/ceramic-coating',
-  'gallery',
-  'comparisons',
-  'blog',
-  'about',
-  'contact',
-  'privacy-policy',
-  'admin',
-];
-
-function extractBlogSlugs(projectRoot: string): string[] {
-  const blogPostsFile = path.resolve(projectRoot, 'src/data/blogPosts.ts');
-  if (!fs.existsSync(blogPostsFile)) {
-    return [];
-  }
-  const source = fs.readFileSync(blogPostsFile, 'utf8');
-  const slugs = new Set<string>();
-  const slugPattern = /^\s*slug:\s*['"]([a-z0-9-]+)['"]\s*,/gm;
-  let match: RegExpExecArray | null;
-  while ((match = slugPattern.exec(source)) !== null) {
-    slugs.add(match[1]);
-  }
-  return Array.from(slugs);
-}
+const PROJECT_ROOT = import.meta.dirname;
+const PRODUCTION_ORIGIN = 'https://www.royaldetail100.co.za';
+const DEMO_ORIGIN = 'https://royaldetail100.krusone.com';
 
 export default defineConfig(() => {
   const rawBase = (process.env.VITE_BASE_PATH || '/').trim() || '/';
   const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
   const siteEnv = (process.env.VITE_SITE_ENV || 'demo').toLowerCase();
-  const canonicalOrigin = (process.env.VITE_CANONICAL_ORIGIN || '').trim().replace(/\/+$/, '');
+  const canonicalOrigin = (
+    process.env.VITE_CANONICAL_ORIGIN ||
+    (siteEnv === 'production' ? PRODUCTION_ORIGIN : DEMO_ORIGIN)
+  )
+    .trim()
+    .replace(/\/+$/, '');
 
   return {
     base,
     build: {
       outDir: 'dist',
       emptyOutDir: true,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router')) {
+              return 'react-vendor';
+            }
+            if (id.includes('node_modules/lucide-react')) {
+              return 'icons-vendor';
+            }
+          },
+        },
+      },
     },
     plugins: [
       react(),
       tailwindcss(),
-      {
-        name: 'configure-env-html-metadata',
-        transformIndexHtml(html) {
-          let updated = html;
-          if (canonicalOrigin) {
-            updated = updated
-              .replace(
-                /<link rel="canonical" href="[^"]*"\s*\/>/,
-                `<link rel="canonical" href="${canonicalOrigin}/" />`
-              )
-              .replace(
-                /<meta property="og:url" content="[^"]*"\s*\/>/,
-                `<meta property="og:url" content="${canonicalOrigin}/" />`
-              );
-          }
-          if (siteEnv !== 'production' && !/name="robots"/i.test(updated)) {
-            updated = updated.replace(
-              /<head>/,
-              '<head>\n    <meta name="robots" content="noindex, nofollow" />'
-            );
-          }
-          return updated;
-        },
-      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." resolve cleanly in production builds.
       {
@@ -82,48 +56,82 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(PROJECT_ROOT, 'dist');
+          const srcAssets = path.resolve(PROJECT_ROOT, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
         },
       },
-      // Generates GitHub Pages SPA fallback (404.html) and static route entry copies
-      // so direct loads and browser refreshes on /blog/:slug, /services/:slug, /gallery,
-      // /comparisons, and /admin return HTTP 200 on royaldetail100.krusone.com.
+      // Generates route-specific static HTML (unique titles, descriptions, canonicals,
+      // Open Graph, JSON-LD, and full prerendered blog article content), 404.html fallback,
+      // and environment-accurate robots.txt + sitemap.xml.
       {
-        name: 'github-pages-spa-routes',
+        name: 'github-pages-static-seo-and-routes',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
+          const distDir = path.resolve(PROJECT_ROOT, 'dist');
           const indexHtmlPath = path.join(distDir, 'index.html');
           if (!fs.existsSync(indexHtmlPath)) {
             return;
           }
-          const indexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+          const templateHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+          const specs = buildAllStaticRouteSpecs(INITIAL_CMS_STATE, canonicalOrigin, siteEnv);
 
-          // Fallback for any dynamic or unknown path (React Router renders NotFoundPage for invalid paths)
-          fs.writeFileSync(path.join(distDir, '404.html'), indexHtml, 'utf8');
-
-          const blogRoutes = extractBlogSlugs(__dirname).map((slug) => `blog/${slug}`);
-          const allRoutes = [...STATIC_SPA_ROUTES, ...blogRoutes];
-
-          for (const routePath of allRoutes) {
-            const targetDir = path.join(distDir, routePath);
-            fs.mkdirSync(targetDir, {recursive: true});
-            fs.writeFileSync(path.join(targetDir, 'index.html'), indexHtml, 'utf8');
+          for (const spec of specs) {
+            const renderedHtml = applyRouteSpecToHtml(templateHtml, spec, canonicalOrigin);
+            if (spec.routePath === '/') {
+              fs.writeFileSync(indexHtmlPath, renderedHtml, 'utf8');
+            } else {
+              const relativeRoute = spec.routePath.replace(/^\/+/, '');
+              const targetDir = path.join(distDir, relativeRoute);
+              fs.mkdirSync(targetDir, {recursive: true});
+              fs.writeFileSync(path.join(targetDir, 'index.html'), renderedHtml, 'utf8');
+            }
           }
+
+          // SPA 404 fallback (always noindex so unknown URLs never index)
+          const notFoundHtml = applyRouteSpecToHtml(
+            templateHtml,
+            {
+              routePath: '/404',
+              title: 'Page Not Found | Royal Detail 100 Cape Town',
+              description: 'The requested page could not be found on Royal Detail 100.',
+              canonicalPath: '/',
+              ogType: 'website',
+              ogTitle: 'Page Not Found | Royal Detail 100',
+              ogDescription: 'The requested page could not be found on Royal Detail 100.',
+              ogImage: INITIAL_CMS_STATE.siteSettings.defaultOgImage,
+              noIndex: true,
+              jsonLdGraph: [],
+              bodyHtml:
+                '<main><h1>Page Not Found</h1><p>Return to <a href="/">Royal Detail 100 Home</a>.</p></main>',
+            },
+            canonicalOrigin
+          );
+          fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf8');
+
+          // Environment-accurate robots.txt & sitemap.xml
+          fs.writeFileSync(
+            path.join(distDir, 'robots.txt'),
+            generateRobotsTxtForEnv(siteEnv, canonicalOrigin),
+            'utf8'
+          );
+          fs.writeFileSync(
+            path.join(distDir, 'sitemap.xml'),
+            generateEnvSitemapXml(INITIAL_CMS_STATE, canonicalOrigin),
+            'utf8'
+          );
         },
       },
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(PROJECT_ROOT, '.'),
       },
     },
     server: {

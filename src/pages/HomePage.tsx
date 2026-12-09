@@ -1,7 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin, MessageSquare, Phone } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
-import { buildWhatsAppLink, normalizePhoneToTelHref } from '../utils/formatters';
+import {
+  buildWhatsAppLink,
+  normalizePhoneToTelHref,
+  sanitizeSafeImageSrc,
+  sanitizeSafeInternalRoute,
+} from '../utils/formatters';
 import { SeoHead } from '../components/SeoHead';
 import { StudioImage } from '../components/StudioImage';
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
@@ -89,8 +94,10 @@ export function HomePage() {
         <div className="relative min-h-[600px] lg:min-h-[680px] flex items-center">
           <div className="absolute inset-0 overflow-hidden">
             <img
-              src={homePage.heroImage}
+              src={sanitizeSafeImageSrc(homePage.heroImage)}
               alt={homePage.heroImageAlt}
+              width={1376}
+              height={768}
               referrerPolicy="no-referrer"
               loading="eager"
               fetchPriority="high"
@@ -131,7 +138,7 @@ export function HomePage() {
 
               <div className="pt-3 flex flex-wrap items-center gap-4">
                 <Link
-                  to={homePage.heroPrimaryCtaPath || '/contact'}
+                  to={sanitizeSafeInternalRoute(homePage.heroPrimaryCtaPath || '/contact', '/contact')}
                   className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#C9A96E] text-[#0B0B0D] font-medium text-sm hover:bg-[#DEC390] transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>{homePage.heroPrimaryCtaLabel}</span>
@@ -139,7 +146,7 @@ export function HomePage() {
                 </Link>
 
                 <Link
-                  to={homePage.heroSecondaryCtaPath || '/services'}
+                  to={sanitizeSafeInternalRoute(homePage.heroSecondaryCtaPath || '/services', '/services')}
                   className="inline-flex items-center justify-center px-5 py-3.5 border border-[#F4F3EF]/30 text-[#F4F3EF] hover:border-[#C9A96E] hover:text-[#DEC390] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
                   {homePage.heroSecondaryCtaLabel}

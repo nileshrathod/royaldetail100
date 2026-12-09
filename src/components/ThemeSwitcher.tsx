@@ -19,7 +19,6 @@ export function ThemeSwitcher({ variant: _variant }: { variant?: 'dropdown' | 's
       <button
         type="button"
         onClick={toggleMode}
-        title={tooltipText}
         aria-label={ariaLabel}
         aria-describedby={tooltipId}
         aria-pressed={isDark}

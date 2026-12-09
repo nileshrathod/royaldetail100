@@ -4,6 +4,7 @@ import {
   buildMailtoLink,
   buildWhatsAppLink,
   normalizePhoneToTelHref,
+  sanitizeSafeImageSrc,
 } from '../utils/formatters';
 import { SocialLinksRow } from './SocialLinksRow';
 
@@ -11,6 +12,7 @@ export function Footer() {
   const { cms } = useCms();
   const { siteSettings, contact } = cms;
   const year = new Date().getFullYear();
+  const safeLogoUrl = sanitizeSafeImageSrc(siteSettings.logoUrl || '');
 
   const publishedServices = [...cms.services]
     .filter((s) => s.status === 'published')
@@ -36,9 +38,24 @@ export function Footer() {
           <div className="lg:col-span-4 space-y-4">
             <Link
               to="/"
-              className="inline-block font-display text-2xl font-semibold text-[var(--text-primary)] tracking-tight"
+              aria-label={`${siteSettings.businessName} — Home`}
+              className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
             >
-              {siteSettings.businessName}
+              {safeLogoUrl ? (
+                <img
+                  src={safeLogoUrl}
+                  alt={siteSettings.businessName}
+                  width={855}
+                  height={200}
+                  loading="lazy"
+                  decoding="async"
+                  className="block h-10 sm:h-11 w-auto max-w-[210px] object-contain"
+                />
+              ) : (
+                <span className="font-display text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
+                  {siteSettings.businessName}
+                </span>
+              )}
             </Link>
             <p className="text-sm leading-relaxed text-[var(--text-secondary)] max-w-sm">
               {siteSettings.footerDescription}

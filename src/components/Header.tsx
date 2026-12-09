@@ -81,19 +81,26 @@ export function Header() {
       ) : null}
 
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 lg:h-[74px] flex items-center justify-between gap-6 lg:gap-8">
-        {/* Zone 1: Single clean Brand Wordmark / Logo */}
+        {/* Zone 1: Authentic Royal Detail 100 Brand Logo */}
         <Link
           to="/"
-          className="inline-flex items-center gap-2.5 font-display text-2xl sm:text-[26px] font-semibold tracking-tight text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors whitespace-nowrap shrink-0"
+          aria-label={`${siteSettings.businessName} — Home`}
+          className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
         >
           {safeLogoUrl ? (
             <img
               src={safeLogoUrl}
               alt={siteSettings.businessName}
-              className="h-8 w-auto object-contain"
+              width={855}
+              height={200}
+              decoding="async"
+              className="block h-9 sm:h-10 lg:h-11 w-auto max-w-[175px] sm:max-w-[215px] object-contain"
             />
-          ) : null}
-          <span>{siteSettings.businessName}</span>
+          ) : (
+            <span className="font-display text-2xl sm:text-[26px] font-semibold tracking-tight text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors whitespace-nowrap">
+              {siteSettings.businessName}
+            </span>
+          )}
         </Link>
 
         {/* Zone 2: CMS-configured primary navigation */}
@@ -168,6 +175,7 @@ export function Header() {
               <Link
                 key={item.id}
                 to={item.path}
+                aria-current={isActive ? 'page' : undefined}
                 className={`py-2 transition-colors whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'text-[var(--text-primary)] underline decoration-[var(--accent)] underline-offset-8'
@@ -219,6 +227,7 @@ export function Header() {
             <div className="space-y-1">
               <Link
                 to="/"
+                aria-current={location.pathname === '/' ? 'page' : undefined}
                 className={`block py-2.5 text-base font-medium ${
                   location.pathname === '/'
                     ? 'text-[var(--accent)]'
@@ -236,6 +245,7 @@ export function Header() {
                   <div key={item.id}>
                     <Link
                       to={item.path}
+                      aria-current={location.pathname === item.path ? 'page' : undefined}
                       className={`block py-2.5 text-base font-medium ${
                         location.pathname === item.path
                           ? 'text-[var(--accent)]'

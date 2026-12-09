@@ -1,6 +1,6 @@
 import type { CmsState } from '../types/cms';
 import { INITIAL_CMS_STATE } from '../data/cmsSeed';
-import { validateImageFile } from '../utils/formatters';
+import { sanitizeCmsState, validateImageFile } from '../utils/formatters';
 
 export const CMS_STORAGE_KEY = 'rd100_cms_demo_v4';
 
@@ -29,10 +29,17 @@ function deepClone<T>(value: T): T {
 
 function mergeWithSeedDefaults(parsed: Partial<CmsState>): CmsState {
   const seed = deepClone(INITIAL_CMS_STATE);
-  return {
+  const merged: CmsState = {
     ...seed,
     ...parsed,
-    siteSettings: { ...seed.siteSettings, ...(parsed.siteSettings ?? {}) },
+    siteSettings: {
+      ...seed.siteSettings,
+      ...(parsed.siteSettings ?? {}),
+      logoUrl:
+        parsed.siteSettings?.logoUrl && parsed.siteSettings.logoUrl.trim()
+          ? parsed.siteSettings.logoUrl
+          : seed.siteSettings.logoUrl,
+    },
     contact: { ...seed.contact, ...(parsed.contact ?? {}) },
     navigation: { ...seed.navigation, ...(parsed.navigation ?? {}) },
     homePage: { ...seed.homePage, ...(parsed.homePage ?? {}) },
@@ -53,6 +60,7 @@ function mergeWithSeedDefaults(parsed: Partial<CmsState>): CmsState {
     pageSeo:
       Array.isArray(parsed.pageSeo) && parsed.pageSeo.length > 0 ? parsed.pageSeo : seed.pageSeo,
   };
+  return sanitizeCmsState(merged, seed);
 }
 
 export class DemoLocalStorageRepository implements CmsRepository {

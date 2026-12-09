@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Shield } from 'lucide-react';
+import { sanitizeSafeImageSrc } from '../utils/formatters';
 
 interface StudioImageProps {
   src: string;
@@ -9,6 +10,8 @@ interface StudioImageProps {
   caption?: string;
   className?: string;
   imgClassName?: string;
+  width?: number;
+  height?: number;
 }
 
 export function StudioImage({
@@ -19,18 +22,23 @@ export function StudioImage({
   caption,
   className = '',
   imgClassName = '',
+  width = 1200,
+  height = 896,
 }: StudioImageProps) {
   const [failed, setFailed] = useState(false);
+  const safeSrc = sanitizeSafeImageSrc(src);
 
   return (
     <figure className={`m-0 ${className}`}>
       <div
         className={`relative overflow-hidden bg-[var(--bg-elevated)] border border-[var(--border-hairline)] ${aspectClass}`}
       >
-        {!failed && src ? (
+        {!failed && safeSrc ? (
           <img
-            src={src}
+            src={safeSrc}
             alt={alt}
+            width={width}
+            height={height}
             referrerPolicy="no-referrer"
             loading={priority ? 'eager' : 'lazy'}
             decoding={priority ? 'sync' : 'async'}

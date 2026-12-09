@@ -45,7 +45,7 @@ export const SERVICES: ServiceDefinition[] = [
     name: 'Automotive Detailing & Paint Correction',
     shortName: 'Detailing & Paint Correction',
     categoryLabel: 'Surface Restoration',
-    metaTitle: 'Automotive Detailing & Paint Correction Cape Town | Royal Detail 100',
+    metaTitle: 'Detailing & Paint Correction Cape Town | Royal Detail 100',
     metaDescription:
       'Precision automotive detailing and multi-stage paint correction in Cape Town. Remove swirl marks, oxidation, and wash marring safely with Royal Detail 100.',
     heroSummary:
@@ -151,7 +151,7 @@ export const SERVICES: ServiceDefinition[] = [
     categoryLabel: 'Impact Protection',
     metaTitle: 'Paint Protection Film (PPF) Cape Town | Royal Detail 100',
     metaDescription:
-      'Clear and satin paint protection film (PPF) installation in Cape Town. Help shield your vehicle from stone chips, road rash, and light abrasions at Royal Detail 100.',
+      'Clear and satin paint protection film (PPF) in Cape Town. Shield your vehicle against stone chips, road rash, and light abrasions at Royal Detail 100.',
     heroSummary:
       'A transparent, impact-absorbing urethane barrier engineered to defend high-strike panels and full bodywork against stone chips, road debris, and daily wear.',
     cardSummary:
@@ -248,9 +248,9 @@ export const SERVICES: ServiceDefinition[] = [
     name: 'Automotive Vinyl Wraps & Colour Changes',
     shortName: 'Vinyl Wraps & Colour Changes',
     categoryLabel: 'Bespoke Transformation',
-    metaTitle: 'Automotive Vinyl Wraps & Colour Changes Cape Town | Royal Detail 100',
+    metaTitle: 'Vinyl Wraps & Colour Changes Cape Town | Royal Detail 100',
     metaDescription:
-      'Full colour-change vinyl wraps, de-chroming, and satin or matte finishes in Cape Town. Reversible automotive styling tailored to your vehicle at Royal Detail 100.',
+      'Full colour-change vinyl wraps, de-chroming, and satin or matte finishes in Cape Town. Reversible automotive styling tailored to your car at Royal Detail 100.',
     heroSummary:
       'Reversible colour changes, satin and matte restyling, roof wraps, and trim de-chroming executed with clean panel disassembly and tucked edges.',
     cardSummary:

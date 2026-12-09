@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { MoveHorizontal } from 'lucide-react';
 import type { ComparisonItem } from '../types/cms';
+import { sanitizeSafeImageSrc } from '../utils/formatters';
 
 interface BeforeAfterSliderProps {
   item: ComparisonItem;
@@ -80,10 +81,13 @@ export function BeforeAfterSlider({ item, compact = false }: BeforeAfterSliderPr
       >
         {/* Base Layer: AFTER photograph */}
         <img
-          src={item.afterImageUrl}
+          src={sanitizeSafeImageSrc(item.afterImageUrl)}
           alt={item.afterAltText}
+          width={1200}
+          height={896}
           referrerPolicy="no-referrer"
           loading="lazy"
+          decoding="async"
           draggable={false}
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
         />
@@ -95,10 +99,13 @@ export function BeforeAfterSlider({ item, compact = false }: BeforeAfterSliderPr
           className="absolute inset-0 w-full h-full pointer-events-none"
         >
           <img
-            src={item.beforeImageUrl}
+            src={sanitizeSafeImageSrc(item.beforeImageUrl)}
             alt={item.beforeAltText}
+            width={1200}
+            height={896}
             referrerPolicy="no-referrer"
             loading="lazy"
+            decoding="async"
             draggable={false}
             className="w-full h-full object-cover object-center"
           />

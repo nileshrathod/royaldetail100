@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
 import type { GalleryCategoryItem, GalleryImageItem, PublishStatus } from '../types/cms';
+import { sanitizeSafeImageSrc } from '../utils/formatters';
 
 export function AdminGallerySection() {
   const { cms, updateCms, uploadDemoImage } = useCms();
@@ -314,8 +315,10 @@ export function AdminGallerySection() {
               <div className="grid grid-cols-12 gap-4 p-4">
                 <div className="col-span-4 aspect-[4/3] bg-[#0B0B0D] overflow-hidden border border-[var(--border-hairline)]">
                   <img
-                    src={img.imageUrl}
+                    src={sanitizeSafeImageSrc(img.imageUrl)}
                     alt={img.altText}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />

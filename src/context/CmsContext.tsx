@@ -11,11 +11,7 @@ import type { CmsState } from '../types/cms';
 import { INITIAL_CMS_STATE } from '../data/cmsSeed';
 import { cmsRepository } from '../services/cmsRepository';
 import { useTheme } from './ThemeContext';
-import {
-  sanitizeSafeImageSrc,
-  sanitizeSafeInternalRoute,
-  validateSafeExternalUrl,
-} from '../utils/formatters';
+import { sanitizeCmsState } from '../utils/formatters';
 
 const DEMO_ADMIN_SESSION_KEY = 'rd100_demo_admin_session';
 
@@ -106,60 +102,62 @@ export function CmsProvider({ children }: { children: ReactNode }) {
       if (!parsed || typeof parsed !== 'object' || !parsed.siteSettings || !parsed.contact) {
         return { ok: false, error: 'Invalid Royal Detail 100 CMS JSON snapshot.' };
       }
-      const merged: CmsState = {
-        ...INITIAL_CMS_STATE,
-        ...parsed,
-        siteSettings: {
-          ...INITIAL_CMS_STATE.siteSettings,
-          ...parsed.siteSettings,
-          logoUrl: sanitizeSafeImageSrc(parsed.siteSettings.logoUrl || ''),
-          defaultOgImage: sanitizeSafeImageSrc(
-            parsed.siteSettings.defaultOgImage || INITIAL_CMS_STATE.siteSettings.defaultOgImage,
-            INITIAL_CMS_STATE.siteSettings.defaultOgImage
-          ),
-          announcementLinkUrl: sanitizeSafeInternalRoute(
-            parsed.siteSettings.announcementLinkUrl || '/contact',
-            '/contact'
-          ),
-          headerCtaPath: sanitizeSafeInternalRoute(
-            parsed.siteSettings.headerCtaPath || '/contact',
-            '/contact'
-          ),
+      const merged = sanitizeCmsState(
+        {
+          ...INITIAL_CMS_STATE,
+          ...parsed,
+          siteSettings: {
+            ...INITIAL_CMS_STATE.siteSettings,
+            ...parsed.siteSettings,
+          },
+          contact: {
+            ...INITIAL_CMS_STATE.contact,
+            ...parsed.contact,
+          },
+          navigation: {
+            ...INITIAL_CMS_STATE.navigation,
+            ...(parsed.navigation ?? {}),
+          },
+          homePage: {
+            ...INITIAL_CMS_STATE.homePage,
+            ...(parsed.homePage ?? {}),
+          },
+          aboutPage: {
+            ...INITIAL_CMS_STATE.aboutPage,
+            ...(parsed.aboutPage ?? {}),
+          },
+          privacyPage: {
+            ...INITIAL_CMS_STATE.privacyPage,
+            ...(parsed.privacyPage ?? {}),
+          },
+          services:
+            Array.isArray(parsed.services) && parsed.services.length > 0
+              ? parsed.services
+              : INITIAL_CMS_STATE.services,
+          socialLinks: Array.isArray(parsed.socialLinks)
+            ? parsed.socialLinks
+            : INITIAL_CMS_STATE.socialLinks,
+          galleryCategories:
+            Array.isArray(parsed.galleryCategories) && parsed.galleryCategories.length > 0
+              ? parsed.galleryCategories
+              : INITIAL_CMS_STATE.galleryCategories,
+          galleryImages: Array.isArray(parsed.galleryImages)
+            ? parsed.galleryImages
+            : INITIAL_CMS_STATE.galleryImages,
+          comparisons: Array.isArray(parsed.comparisons)
+            ? parsed.comparisons
+            : INITIAL_CMS_STATE.comparisons,
+          blogPosts: Array.isArray(parsed.blogPosts)
+            ? parsed.blogPosts
+            : INITIAL_CMS_STATE.blogPosts,
+          pageSeo:
+            Array.isArray(parsed.pageSeo) && parsed.pageSeo.length > 0
+              ? parsed.pageSeo
+              : INITIAL_CMS_STATE.pageSeo,
+          updatedAt: new Date().toISOString(),
         },
-        socialLinks: Array.isArray(parsed.socialLinks)
-          ? parsed.socialLinks.map((item) => ({
-              ...item,
-              url: validateSafeExternalUrl(item.url || '').valid ? item.url : '',
-            }))
-          : INITIAL_CMS_STATE.socialLinks,
-        galleryImages: Array.isArray(parsed.galleryImages)
-          ? parsed.galleryImages.map((img) => ({
-              ...img,
-              imageUrl: sanitizeSafeImageSrc(img.imageUrl || ''),
-            }))
-          : INITIAL_CMS_STATE.galleryImages,
-        blogPosts: Array.isArray(parsed.blogPosts)
-          ? parsed.blogPosts.map((post) => ({
-              ...post,
-              featuredImage: sanitizeSafeImageSrc(post.featuredImage || ''),
-              ogImage: sanitizeSafeImageSrc(post.ogImage || ''),
-              articleImages: Array.isArray(post.articleImages)
-                ? post.articleImages.map((img, idx) => ({
-                    ...img,
-                    imageUrl: sanitizeSafeImageSrc(img.imageUrl || ''),
-                    order: typeof img.order === 'number' ? img.order : idx + 1,
-                    afterSectionIndex:
-                      typeof img.afterSectionIndex === 'number' ? img.afterSectionIndex : idx + 1,
-                    isIllustrativeAsset: Boolean(img.isIllustrativeAsset),
-                  }))
-                : [],
-              relatedServicePath: post.relatedServicePath
-                ? sanitizeSafeInternalRoute(post.relatedServicePath, '/services')
-                : undefined,
-            }))
-          : INITIAL_CMS_STATE.blogPosts,
-        updatedAt: new Date().toISOString(),
-      };
+        INITIAL_CMS_STATE
+      );
       const result = cmsRepository.save(merged);
       if (!result.ok) {
         setLastSaveError(result.error ?? 'Could not save imported snapshot.');

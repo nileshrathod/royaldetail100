@@ -271,3 +271,151 @@ export function validateImageFile(file: File): { valid: boolean; error?: string 
   }
   return { valid: true };
 }
+
+function sanitizeNavItems(
+  items: CmsState['navigation']['headerItems'],
+  fallback: CmsState['navigation']['headerItems']
+): CmsState['navigation']['headerItems'] {
+  if (!Array.isArray(items)) return fallback;
+  return items.map((item) => ({
+    ...item,
+    path: sanitizeSafeInternalRoute(item.path || '/', '/'),
+    children: Array.isArray(item.children)
+      ? item.children.map((child) => ({
+          ...child,
+          path: sanitizeSafeInternalRoute(child.path || '/', '/'),
+        }))
+      : undefined,
+  }));
+}
+
+/**
+ * Sanitizes all URL, route, and image fields across a loaded or imported CMS state
+ * to defend against unsafe schemes (javascript:, data:image/svg+xml, protocol-relative URLs).
+ */
+export function sanitizeCmsState(state: CmsState, fallback: CmsState): CmsState {
+  const safeMapsUrl =
+    state.contact.googleMapsDirectionsUrl &&
+    validateSafeExternalUrl(state.contact.googleMapsDirectionsUrl).valid
+      ? state.contact.googleMapsDirectionsUrl.trim()
+      : '';
+
+  return {
+    ...state,
+    siteSettings: {
+      ...state.siteSettings,
+      logoUrl: sanitizeSafeImageSrc(state.siteSettings.logoUrl || ''),
+      defaultOgImage: sanitizeSafeImageSrc(
+        state.siteSettings.defaultOgImage || fallback.siteSettings.defaultOgImage,
+        fallback.siteSettings.defaultOgImage
+      ),
+      announcementLinkUrl: sanitizeSafeInternalRoute(
+        state.siteSettings.announcementLinkUrl || '/contact',
+        '/contact'
+      ),
+      headerCtaPath: sanitizeSafeInternalRoute(
+        state.siteSettings.headerCtaPath || '/contact',
+        '/contact'
+      ),
+    },
+    contact: {
+      ...state.contact,
+      googleMapsDirectionsUrl: safeMapsUrl,
+    },
+    navigation: {
+      headerItems: sanitizeNavItems(
+        state.navigation.headerItems,
+        fallback.navigation.headerItems
+      ),
+      footerStudioItems: sanitizeNavItems(
+        state.navigation.footerStudioItems,
+        fallback.navigation.footerStudioItems
+      ),
+    },
+    homePage: {
+      ...state.homePage,
+      heroImage: sanitizeSafeImageSrc(
+        state.homePage.heroImage || fallback.homePage.heroImage,
+        fallback.homePage.heroImage
+      ),
+      heroPrimaryCtaPath: sanitizeSafeInternalRoute(
+        state.homePage.heroPrimaryCtaPath || '/contact',
+        '/contact'
+      ),
+      heroSecondaryCtaPath: sanitizeSafeInternalRoute(
+        state.homePage.heroSecondaryCtaPath || '/services',
+        '/services'
+      ),
+    },
+    aboutPage: {
+      ...state.aboutPage,
+      heroImage: sanitizeSafeImageSrc(
+        state.aboutPage.heroImage || fallback.aboutPage.heroImage,
+        fallback.aboutPage.heroImage
+      ),
+    },
+    services: Array.isArray(state.services)
+      ? state.services.map((svc, idx) => {
+          const fb = fallback.services[idx] ?? fallback.services[0];
+          return {
+            ...svc,
+            path: sanitizeSafeInternalRoute(svc.path || fb?.path || '/services', '/services'),
+            image: sanitizeSafeImageSrc(svc.image || fb?.image || '', fb?.image || ''),
+          };
+        })
+      : fallback.services,
+    socialLinks: Array.isArray(state.socialLinks)
+      ? state.socialLinks.map((item) => ({
+          ...item,
+          url: validateSafeExternalUrl(item.url || '').valid ? (item.url || '').trim() : '',
+        }))
+      : fallback.socialLinks,
+    galleryImages: Array.isArray(state.galleryImages)
+      ? state.galleryImages.map((img) => ({
+          ...img,
+          imageUrl: sanitizeSafeImageSrc(img.imageUrl || ''),
+        }))
+      : fallback.galleryImages,
+    comparisons: Array.isArray(state.comparisons)
+      ? state.comparisons.map((cmp) => ({
+          ...cmp,
+          beforeImageUrl: sanitizeSafeImageSrc(cmp.beforeImageUrl || ''),
+          afterImageUrl: sanitizeSafeImageSrc(cmp.afterImageUrl || ''),
+        }))
+      : fallback.comparisons,
+    pageSeo: Array.isArray(state.pageSeo)
+      ? state.pageSeo.map((seo) => ({
+          ...seo,
+          path: sanitizeSafeInternalRoute(seo.path || '/', '/'),
+          canonicalPath: sanitizeSafeInternalRoute(seo.canonicalPath || seo.path || '/', '/'),
+          ogImage: sanitizeSafeImageSrc(
+            seo.ogImage || fallback.siteSettings.defaultOgImage,
+            fallback.siteSettings.defaultOgImage
+          ),
+        }))
+      : fallback.pageSeo,
+    blogPosts: Array.isArray(state.blogPosts)
+      ? state.blogPosts.map((post) => ({
+          ...post,
+          featuredImage: sanitizeSafeImageSrc(post.featuredImage || ''),
+          ogImage: sanitizeSafeImageSrc(post.ogImage || ''),
+          canonicalPath: post.canonicalPath
+            ? sanitizeSafeInternalRoute(post.canonicalPath, `/blog/${post.slug}`)
+            : undefined,
+          articleImages: Array.isArray(post.articleImages)
+            ? post.articleImages.map((img, idx) => ({
+                ...img,
+                imageUrl: sanitizeSafeImageSrc(img.imageUrl || ''),
+                order: typeof img.order === 'number' ? img.order : idx + 1,
+                afterSectionIndex:
+                  typeof img.afterSectionIndex === 'number' ? img.afterSectionIndex : idx + 1,
+                isIllustrativeAsset: Boolean(img.isIllustrativeAsset),
+              }))
+            : [],
+          relatedServicePath: post.relatedServicePath
+            ? sanitizeSafeInternalRoute(post.relatedServicePath, '/services')
+            : undefined,
+        }))
+      : fallback.blogPosts,
+  };
+}
