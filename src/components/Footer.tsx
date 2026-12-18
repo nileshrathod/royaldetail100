@@ -33,9 +33,9 @@ export function Footer() {
   return (
     <footer className="bg-[var(--bg-footer)] border-t border-[var(--border-hairline)] text-[var(--text-secondary)]">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 py-16 lg:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-10">
-          {/* Brand & Location */}
-          <div className="lg:col-span-4 space-y-4">
+        {/* Bold Architectural Studio Brand Statement */}
+        <div className="pb-12 mb-12 border-b border-[var(--border-hairline)] flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-4">
             <Link
               to="/"
               aria-label={`${siteSettings.businessName} — Home`}
@@ -49,7 +49,7 @@ export function Footer() {
                   height={200}
                   loading="lazy"
                   decoding="async"
-                  className="block h-10 sm:h-11 w-auto max-w-[210px] object-contain"
+                  className="block h-10 sm:h-12 w-auto max-w-[225px] object-contain"
                 />
               ) : (
                 <span className="font-display text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
@@ -57,6 +57,17 @@ export function Footer() {
                 </span>
               )}
             </Link>
+            <p className="font-display text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] tracking-tight">
+              Experience the Power of Precision
+            </p>
+          </div>
+
+          <SocialLinksRow placement="footer" compact />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-10">
+          {/* Brand Summary & Location */}
+          <div className="lg:col-span-4 space-y-4">
             <p className="text-sm leading-relaxed text-[var(--text-secondary)] max-w-sm">
               {siteSettings.footerDescription}
             </p>
@@ -69,21 +80,23 @@ export function Footer() {
                 <p>
                   {contact.schedule
                     .filter((row) => row.opens && row.closes)
-                    .map((row) => `${row.dayLabel.replace('Monday – Friday', 'Mon – Fri').replace('Saturday', 'Sat')}: ${row.displayHours}`)
+                    .map(
+                      (row) =>
+                        `${row.dayLabel
+                          .replace('Monday – Friday', 'Mon – Fri')
+                          .replace('Saturday', 'Sat')}: ${row.displayHours}`
+                    )
                     .join(' · ')}
                 </p>
               ) : (
                 <p>Exact street address &amp; trading hours pending owner confirmation.</p>
               )}
             </div>
-            <div className="pt-2">
-              <SocialLinksRow placement="footer" compact />
-            </div>
           </div>
 
           {/* Services */}
           <div className="lg:col-span-3">
-            <h2 className="font-sans text-sm font-medium text-[var(--text-primary)] mb-4">
+            <h2 className="font-display text-sm font-semibold text-[var(--text-primary)] mb-4">
               Services
             </h2>
             <ul className="space-y-2.5 text-sm">
@@ -102,7 +115,7 @@ export function Footer() {
 
           {/* Navigation */}
           <div className="lg:col-span-2">
-            <h2 className="font-sans text-sm font-medium text-[var(--text-primary)] mb-4">
+            <h2 className="font-display text-sm font-semibold text-[var(--text-primary)] mb-4">
               Studio
             </h2>
             <ul className="space-y-2.5 text-sm">
@@ -121,7 +134,7 @@ export function Footer() {
 
           {/* Direct Enquiries */}
           <div className="lg:col-span-3 space-y-3 text-sm">
-            <h2 className="font-sans text-sm font-medium text-[var(--text-primary)] mb-4">
+            <h2 className="font-display text-sm font-semibold text-[var(--text-primary)] mb-4">
               Enquiries
             </h2>
             <div className="space-y-2.5">
@@ -130,7 +143,7 @@ export function Footer() {
                 {contact.phoneConfirmed && telHref ? (
                   <a
                     href={telHref}
-                    className="text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
+                    className="text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors tabular-nums"
                   >
                     {contact.phoneDisplay}
                   </a>
@@ -186,7 +199,7 @@ export function Footer() {
             © {year} {siteSettings.copyrightText}
           </p>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>Preferred production domain: www.royaldetail100.co.za</span>
+            <span>www.royaldetail100.co.za</span>
             <span aria-hidden="true">·</span>
             <Link
               to="/privacy-policy"

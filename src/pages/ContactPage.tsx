@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { Clock, ExternalLink, Mail, MapPin, MessageSquare, Phone } from 'lucide-react';
+import { ArrowUpRight, MessageSquare } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
 import {
   buildMailtoLink,
@@ -21,7 +21,7 @@ export function ContactPage() {
 
   const breadcrumbs = [
     { name: 'Home', path: '/' },
-    { name: 'Contact & Location', path: '/contact' },
+    { name: 'Contact', path: '/contact' },
   ];
 
   const telHref = normalizePhoneToTelHref(contact.phoneDisplay);
@@ -48,220 +48,147 @@ export function ContactPage() {
     <>
       <SeoHead path="/contact" breadcrumbs={breadcrumbs} />
 
-      <section className="py-12 lg:py-20 border-b border-[var(--border-hairline)]">
+      {/* Monumental Editorial Contact Hero */}
+      <section className="pt-14 pb-12 lg:pt-24 lg:pb-16">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <Breadcrumbs items={breadcrumbs} />
 
-          <div className="max-w-3xl space-y-5">
-            <p className="text-xs text-[var(--accent)] font-medium tracking-wide">
-              Enquiries &amp; Studio Location
+          <div className="max-w-4xl space-y-6 pt-2">
+            <p className="text-xs sm:text-sm text-[var(--accent)] font-medium tracking-wide">
+              Contact · {contact.suburb}, {contact.city}
             </p>
-            <h1 className="text-[clamp(2.25rem,4vw,3.5rem)] font-semibold leading-[1.08] text-[var(--text-primary)]">
-              {contact.contactPageHeading}
+            <h1 className="text-[clamp(2.5rem,5.2vw,4.5rem)] font-semibold leading-[1.03] tracking-tight text-[var(--text-primary)]">
+              Let’s Connect and Get Started
             </h1>
-            <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
+            <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl">
               {contact.contactPageIntro}
             </p>
           </div>
         </div>
       </section>
 
-      <section className="py-16 lg:py-24">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Accessible Quote Enquiry Builder */}
-          <div className="lg:col-span-7">
+      {/* Main Split: Numbered Conversational Form (left) + Architectural Studio Details (right) */}
+      <section className="pb-20 lg:pb-28">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-start">
+          {/* Numbered 01–05 Enquiry Form */}
+          <div className="lg:col-span-8">
             <EnquiryForm defaultService={preselectedService} />
           </div>
 
-          {/* Direct Contact Channels, Social, Location & Hours */}
-          <aside id="direct-channels" className="lg:col-span-5 space-y-8">
-            <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-6 sm:p-8 space-y-6">
-              <div className="space-y-1.5">
-                <h2 className="text-2xl font-semibold text-[var(--text-primary)]">
-                  Direct Contact Channels
-                </h2>
-                <p className="text-xs text-[var(--text-muted)]">
-                  Call, WhatsApp, or email Royal Detail 100 directly for quotes and bookings.
-                </p>
+          {/* Architectural Right-Hand Studio Info Column */}
+          <aside
+            id="direct-channels"
+            className="lg:col-span-4 lg:sticky lg:top-28 divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]"
+          >
+            {/* Contact Us */}
+            <div className="py-8 space-y-5">
+              <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+                Contact us
+              </h2>
+
+              <div className="space-y-3 text-base">
+                {contact.phoneConfirmed && telHref ? (
+                  <div>
+                    <a
+                      href={telHref}
+                      className="inline-flex items-center gap-2 text-[var(--text-primary)] hover:text-[var(--accent)] font-medium transition-colors tabular-nums"
+                    >
+                      <span>{contact.phoneDisplay}</span>
+                      <ArrowUpRight className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+                    </a>
+                  </div>
+                ) : (
+                  <p className="text-sm text-[var(--text-secondary)]">{contact.phoneDisplay}</p>
+                )}
+
+                {contact.emailConfirmed && emailDirectUrl ? (
+                  <div>
+                    <a
+                      href={emailDirectUrl}
+                      className="inline-block text-sm sm:text-base text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors break-all"
+                    >
+                      {contact.email}
+                    </a>
+                  </div>
+                ) : (
+                  <p className="text-sm text-[var(--text-secondary)]">{contact.email}</p>
+                )}
               </div>
 
-              <div className="divide-y divide-[var(--border-hairline)] border-t border-b border-[var(--border-hairline)]">
-                {/* Phone */}
-                <div className="py-5 flex items-start gap-4">
-                  <Phone
-                    className="w-4 h-4 text-[var(--accent)] mt-1 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <div className="space-y-1.5 flex-1">
-                    <p className="text-xs text-[var(--text-muted)]">Telephone (Click-to-Call)</p>
-                    {contact.phoneConfirmed && telHref ? (
-                      <a
-                        href={telHref}
-                        className="inline-block text-base font-medium text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
-                      >
-                        {contact.phoneDisplay}
-                      </a>
-                    ) : (
-                      <>
-                        <p className="text-sm text-[var(--text-primary)]">{contact.phoneDisplay}</p>
-                        <p className="text-xs text-[var(--text-muted)]">
-                          Click-to-call activates once the owner confirms the live telephone number.
-                        </p>
-                      </>
-                    )}
-                  </div>
+              {contact.whatsappConfirmed && whatsappDirectUrl ? (
+                <div className="pt-1">
+                  <a
+                    href={whatsappDirectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2.5 px-5 py-3 border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors whitespace-nowrap"
+                  >
+                    <MessageSquare className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+                    <span>Message on WhatsApp</span>
+                  </a>
                 </div>
-
-                {/* WhatsApp */}
-                <div className="py-5 flex items-start gap-4">
-                  <MessageSquare
-                    className="w-4 h-4 text-[var(--accent)] mt-1 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <div className="space-y-2 flex-1">
-                    <p className="text-xs text-[var(--text-muted)]">WhatsApp Enquiry</p>
-                    {contact.whatsappConfirmed && whatsappDirectUrl ? (
-                      <>
-                        <p className="text-sm text-[var(--text-primary)]">
-                          {contact.whatsappDisplay || contact.whatsappNumber}
-                        </p>
-                        <a
-                          href={whatsappDirectUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-medium hover:bg-[var(--accent-hover)] transition-colors"
-                        >
-                          <span>Start Prefilled WhatsApp Chat</span>
-                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                        </a>
-                      </>
-                    ) : (
-                      <>
-                        <p className="text-sm text-[var(--text-primary)]">
-                          {contact.whatsappDisplay}
-                        </p>
-                        <p className="text-xs text-[var(--text-muted)]">
-                          Prefilled WhatsApp messaging activates once the owner confirms the live
-                          WhatsApp number.
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Email */}
-                <div className="py-5 flex items-start gap-4">
-                  <Mail className="w-4 h-4 text-[var(--accent)] mt-1 shrink-0" aria-hidden="true" />
-                  <div className="space-y-1.5 flex-1">
-                    <p className="text-xs text-[var(--text-muted)]">Email</p>
-                    {contact.emailConfirmed && emailDirectUrl ? (
-                      <a
-                        href={emailDirectUrl}
-                        className="inline-block text-base font-medium text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors break-all"
-                      >
-                        {contact.email}
-                      </a>
-                    ) : (
-                      <>
-                        <p className="text-sm text-[var(--text-primary)]">
-                          Placeholder: {contact.email}
-                        </p>
-                        <p className="text-xs text-[var(--text-muted)]">
-                          Awaiting owner confirmation of the official business email address.
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <SocialLinksRow placement="contact" />
+              ) : null}
             </div>
 
-            {/* Studio Location & Map Gating */}
-            <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-6 sm:p-8 space-y-5">
-              <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-[var(--accent)] mt-1 shrink-0" aria-hidden="true" />
-                <div className="space-y-1.5">
-                  <h2 className="text-2xl font-semibold text-[var(--text-primary)]">
-                    Studio Location
-                  </h2>
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                    {getLocationSummaryFromContact(contact)}
-                  </p>
-                </div>
-              </div>
-
+            {/* Locations / Service Area */}
+            <div className="py-8 space-y-3">
+              <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+                Location
+              </h2>
+              <p className="text-base font-medium text-[var(--text-primary)]">
+                {contact.city}
+              </p>
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                {getLocationSummaryFromContact(contact)}
+              </p>
               {contact.serviceAreaConfirmed && contact.confirmedAreas.length > 0 ? (
-                <div className="text-xs text-[var(--text-muted)]">
-                  Confirmed service area:{' '}
-                  <span className="text-[var(--text-secondary)]">
-                    {contact.confirmedAreas.join(' · ')}
-                  </span>
-                </div>
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  {contact.confirmedAreas.join(' · ')}
+                </p>
               ) : null}
 
               {hasValidMapsUrl ? (
-                <a
-                  href={contact.googleMapsDirectionsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 border border-[var(--accent)] text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] text-sm font-medium transition-colors"
-                >
-                  <span>Open Directions in Google Maps</span>
-                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                </a>
-              ) : contact.addressConfirmed ? (
-                <div className="p-4 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-1.5 text-xs text-[var(--text-secondary)] leading-relaxed">
-                  <p className="font-medium text-[var(--text-primary)]">
-                    We Come To You — Mobile Detailing Across Cape Town
-                  </p>
-                  <p>
-                    Serving {contact.suburb}, {contact.city} &amp; surrounding areas (
-                    {contact.postalCode}). No need to drop your vehicle off — our team arrives at
-                    your home, office, or marina by appointment.
-                  </p>
+                <div className="pt-2">
+                  <a
+                    href={contact.googleMapsDirectionsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-xs font-medium text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors"
+                  >
+                    <span>Open Directions in Google Maps</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
                 </div>
-              ) : (
-                <div className="p-4 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-2 text-xs text-[var(--text-secondary)] leading-relaxed">
-                  <p className="font-medium text-[var(--text-primary)]">
-                    Map &amp; Directions Pending Address Verification
-                  </p>
-                  <p>
-                    Public directory records list {siteSettings.businessName} in {contact.suburb},{' '}
-                    {contact.city}. An interactive map pin and turn-by-turn directions link remain
-                    withheld until the exact street address is confirmed directly with the owner.
-                  </p>
-                </div>
-              )}
+              ) : null}
+            </div>
 
-              {/* Hours */}
-              <div className="pt-4 border-t border-[var(--border-hairline)] space-y-3">
-                <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
-                  <Clock className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
-                  <span>Trading Hours</span>
-                </div>
+            {/* Trading Hours */}
+            <div className="py-8 space-y-4">
+              <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+                Trading hours
+              </h2>
 
-                {!contact.hoursConfirmed ? (
-                  <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                    {contact.hoursNotice}
-                  </p>
-                ) : null}
+              <dl className="space-y-2.5 text-sm">
+                {contact.schedule.map((row) => (
+                  <div key={row.id} className="flex items-baseline justify-between gap-4">
+                    <dt className="text-[var(--text-secondary)]">{row.dayLabel}</dt>
+                    <dd className="text-[var(--text-primary)] font-medium tabular-nums text-right">
+                      {row.displayHours}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
 
-                <dl className="divide-y divide-[var(--border-hairline)] text-sm">
-                  {contact.schedule.map((row) => (
-                    <div
-                      key={row.id}
-                      className="py-2.5 flex items-center justify-between gap-4"
-                    >
-                      <dt className="text-[var(--text-secondary)]">{row.dayLabel}</dt>
-                      <dd className="text-[var(--text-primary)] tabular-nums text-right text-xs sm:text-sm">
-                        {row.displayHours}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
+              {contact.hoursNotice ? (
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed pt-1">
+                  {contact.hoursNotice}
+                </p>
+              ) : null}
+            </div>
+
+            {/* Social Channels */}
+            <div className="py-8">
+              <SocialLinksRow placement="contact" />
             </div>
           </aside>
         </div>
