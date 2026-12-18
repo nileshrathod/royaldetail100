@@ -374,6 +374,41 @@ test('applyRouteSpecToHtml preserves critical head tags while updating title, me
   assert.ok(rendered.includes('<h1>'));
   assert.ok(rendered.includes('<h2>'));
   assert.ok(rendered.includes('<img '));
+
+  // Build-time Google Search Console & Bing verification meta injection
+  const withVerification = applyRouteSpecToHtml(
+    templateHtml,
+    articleSpec,
+    'https://royaldetail100.krusone.com',
+    {
+      googleSiteVerification: '<meta name="google-site-verification" content="gsc_Token-12345" />',
+      bingSiteVerification: 'BING987654',
+    }
+  );
+  assert.ok(
+    withVerification.includes('<meta name="google-site-verification" content="gsc_Token-12345" />')
+  );
+  assert.ok(withVerification.includes('<meta name="msvalidate.01" content="BING987654" />'));
 });
+
+test('sanitizeVerificationToken and evaluatePageSeoReadiness safely validate GSC tokens and page keyword readiness', async () => {
+  const { sanitizeVerificationToken, evaluatePageSeoReadiness } = await import(
+    '../src/utils/formatters'
+  );
+  assert.equal(
+    sanitizeVerificationToken('<meta name="google-site-verification" content="abc_123-XYZ" />'),
+    'abc_123-XYZ'
+  );
+  assert.equal(sanitizeVerificationToken('"><script>alert(1)</script>'), 'scriptalert1script');
+  assert.equal(sanitizeVerificationToken('   '), '');
+
+  const homeSeo = cloneSeed().pageSeo.find((p) => p.path === '/');
+  assert.ok(homeSeo);
+  const audit = evaluatePageSeoReadiness(homeSeo);
+  assert.equal(audit.totalCount, 6);
+  assert.equal(audit.passedCount, 6);
+  assert.equal(audit.score, 100);
+});
+
 
 

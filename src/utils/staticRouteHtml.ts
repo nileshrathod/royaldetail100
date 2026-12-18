@@ -3,6 +3,7 @@ import {
   buildCanonicalUrlForPath,
   generateSitemapXml,
   sanitizeSafeImageSrc,
+  sanitizeVerificationToken,
   validateSafeExternalUrl,
 } from './formatters';
 
@@ -787,10 +788,16 @@ export function buildAllStaticRouteSpecs(
   return specs;
 }
 
+export interface StaticHtmlBuildOptions {
+  googleSiteVerification?: string;
+  bingSiteVerification?: string;
+}
+
 export function applyRouteSpecToHtml(
   templateHtml: string,
   spec: StaticRouteSpec,
-  canonicalOrigin: string
+  canonicalOrigin: string,
+  options?: StaticHtmlBuildOptions
 ): string {
   const canonicalUrl = buildCanonicalUrlForPath(spec.canonicalPath, canonicalOrigin);
   const fullOgImage = spec.ogImage.startsWith('http')
@@ -821,6 +828,22 @@ export function applyRouteSpecToHtml(
     html = html.replace(
       /<head>/,
       `<head>\n    <meta name="robots" content="${robotsContent}" />`
+    );
+  }
+
+  // Optional Search Console / Bing verification meta tags for static crawlers
+  const gscToken = sanitizeVerificationToken(options?.googleSiteVerification);
+  if (gscToken) {
+    html = html.replace(
+      /<\/head>/,
+      `    <meta name="google-site-verification" content="${escapeHtml(gscToken)}" />\n  </head>`
+    );
+  }
+  const bingToken = sanitizeVerificationToken(options?.bingSiteVerification);
+  if (bingToken) {
+    html = html.replace(
+      /<\/head>/,
+      `    <meta name="msvalidate.01" content="${escapeHtml(bingToken)}" />\n  </head>`
     );
   }
 

@@ -5,7 +5,7 @@ import {
   PRODUCTION_CANONICAL_ORIGIN,
   isProductionIndexableHost,
 } from '../config/env';
-import { buildCanonicalUrlForPath } from '../utils/formatters';
+import { buildCanonicalUrlForPath, sanitizeVerificationToken } from '../utils/formatters';
 
 export interface BreadcrumbItem {
   name: string;
@@ -67,6 +67,13 @@ function upsertMetaTag(
     document.head.appendChild(element);
   }
   element.setAttribute('content', content);
+}
+
+function removeMetaTag(selector: string): void {
+  const element = document.head.querySelector<HTMLMetaElement>(selector);
+  if (element) {
+    element.remove();
+  }
 }
 
 function upsertLinkTag(rel: string, href: string): void {
@@ -132,6 +139,30 @@ export function SeoHead({
       { name: 'robots' },
       shouldNoIndex ? 'noindex, nofollow' : 'index, follow'
     );
+
+    const gscToken = sanitizeVerificationToken(
+      cms.siteSettings.googleSiteVerification ||
+        (import.meta.env.VITE_GSC_VERIFICATION as string | undefined)
+    );
+    if (gscToken) {
+      upsertMetaTag(
+        'meta[name="google-site-verification"]',
+        { name: 'google-site-verification' },
+        gscToken
+      );
+    } else {
+      removeMetaTag('meta[name="google-site-verification"]');
+    }
+
+    const bingToken = sanitizeVerificationToken(
+      cms.siteSettings.bingSiteVerification ||
+        (import.meta.env.VITE_BING_VERIFICATION as string | undefined)
+    );
+    if (bingToken) {
+      upsertMetaTag('meta[name="msvalidate.01"]', { name: 'msvalidate.01' }, bingToken);
+    } else {
+      removeMetaTag('meta[name="msvalidate.01"]');
+    }
 
     upsertMetaTag('meta[property="og:type"]', { property: 'og:type' }, ogType);
     upsertMetaTag('meta[property="og:locale"]', { property: 'og:locale' }, 'en_ZA');

@@ -58,7 +58,16 @@ function mergeWithSeedDefaults(parsed: Partial<CmsState>): CmsState {
     comparisons: Array.isArray(parsed.comparisons) ? parsed.comparisons : seed.comparisons,
     blogPosts: Array.isArray(parsed.blogPosts) ? parsed.blogPosts : seed.blogPosts,
     pageSeo:
-      Array.isArray(parsed.pageSeo) && parsed.pageSeo.length > 0 ? parsed.pageSeo : seed.pageSeo,
+      Array.isArray(parsed.pageSeo) && parsed.pageSeo.length > 0
+        ? parsed.pageSeo.map((entry) => {
+            const seedMatch = seed.pageSeo.find((s) => s.path === entry.path);
+            return {
+              ...entry,
+              focusKeyword: entry.focusKeyword ?? seedMatch?.focusKeyword ?? '',
+              secondaryKeywords: entry.secondaryKeywords ?? seedMatch?.secondaryKeywords ?? [],
+            };
+          })
+        : seed.pageSeo,
   };
   return sanitizeCmsState(merged, seed);
 }

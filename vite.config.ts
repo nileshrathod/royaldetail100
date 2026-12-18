@@ -81,9 +81,24 @@ export default defineConfig(() => {
           }
           const templateHtml = fs.readFileSync(indexHtmlPath, 'utf8');
           const specs = buildAllStaticRouteSpecs(INITIAL_CMS_STATE, canonicalOrigin, siteEnv);
+          const verificationOptions = {
+            googleSiteVerification:
+              process.env.VITE_GSC_VERIFICATION ||
+              INITIAL_CMS_STATE.siteSettings.googleSiteVerification ||
+              '',
+            bingSiteVerification:
+              process.env.VITE_BING_VERIFICATION ||
+              INITIAL_CMS_STATE.siteSettings.bingSiteVerification ||
+              '',
+          };
 
           for (const spec of specs) {
-            const renderedHtml = applyRouteSpecToHtml(templateHtml, spec, canonicalOrigin);
+            const renderedHtml = applyRouteSpecToHtml(
+              templateHtml,
+              spec,
+              canonicalOrigin,
+              verificationOptions
+            );
             if (spec.routePath === '/') {
               fs.writeFileSync(indexHtmlPath, renderedHtml, 'utf8');
             } else {

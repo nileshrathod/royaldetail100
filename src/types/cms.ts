@@ -19,6 +19,8 @@ export interface SiteSettings {
   headerCtaPath: string;
   footerDescription: string;
   copyrightText: string;
+  googleSiteVerification?: string;
+  bingSiteVerification?: string;
 }
 
 export interface HoursEntry {
@@ -177,6 +179,8 @@ export interface PageSeoEntry {
   ogTitle: string;
   ogDescription: string;
   ogImage: string;
+  focusKeyword?: string;
+  secondaryKeywords?: string[];
 }
 
 export interface HomePageContent {

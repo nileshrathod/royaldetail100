@@ -3,6 +3,7 @@ import type {
   ContactSettings,
   GalleryCategoryItem,
   GalleryImageItem,
+  PageSeoEntry,
   SocialLinkItem,
 } from '../types/cms';
 import { PRODUCTION_CANONICAL_ORIGIN } from '../config/env';
@@ -290,6 +291,112 @@ function sanitizeNavItems(
 }
 
 /**
+ * Extracts and sanitizes a Search Console / Bing HTML meta verification token.
+ * Accepts either the raw token or a pasted `<meta name="..." content="..." />` snippet.
+ */
+export function sanitizeVerificationToken(raw: string | undefined): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+  const contentMatch = trimmed.match(/content\s*=\s*["']([^"']+)["']/i);
+  const candidate = contentMatch ? contentMatch[1].trim() : trimmed;
+  return candidate.replace(/[^A-Za-z0-9._-]/g, '').slice(0, 128);
+}
+
+export interface SeoCheckItem {
+  id: string;
+  label: string;
+  passed: boolean;
+  detail: string;
+}
+
+export interface PageSeoAuditResult {
+  score: number;
+  passedCount: number;
+  totalCount: number;
+  checks: SeoCheckItem[];
+}
+
+function textMatchesKeyword(haystack: string, keyword: string): boolean {
+  const cleanHaystack = haystack.toLowerCase();
+  const cleanKeyword = keyword.trim().toLowerCase();
+  if (!cleanKeyword) return false;
+  if (cleanHaystack.includes(cleanKeyword)) return true;
+  const significantTokens = cleanKeyword
+    .split(/\s+/)
+    .filter((token) => token.length >= 3 && !['and', 'the', 'for', 'with'].includes(token));
+  if (significantTokens.length === 0) return false;
+  return significantTokens.every((token) => cleanHaystack.includes(token));
+}
+
+export function evaluatePageSeoReadiness(entry: PageSeoEntry): PageSeoAuditResult {
+  const focus = (entry.focusKeyword || '').trim();
+  const titleLen = entry.seoTitle.trim().length;
+  const descLen = entry.metaDescription.trim().length;
+
+  const titleOk = titleLen >= 30 && titleLen <= 65;
+  const descOk = descLen >= 115 && descLen <= 165;
+  const focusDefined = focus.length >= 3;
+  const keywordInTitle = focusDefined && textMatchesKeyword(entry.seoTitle, focus);
+  const keywordInDesc = focusDefined && textMatchesKeyword(entry.metaDescription, focus);
+  const ogImageOk = Boolean((entry.ogImage || '').trim());
+
+  const checks: SeoCheckItem[] = [
+    {
+      id: 'meta-title',
+      label: 'Meta title length (30–65 chars)',
+      passed: titleOk,
+      detail: `${titleLen} chars`,
+    },
+    {
+      id: 'meta-description',
+      label: 'Meta description length (115–165 chars)',
+      passed: descOk,
+      detail: `${descLen} chars`,
+    },
+    {
+      id: 'focus-keyword',
+      label: 'Primary target keyword defined',
+      passed: focusDefined,
+      detail: focusDefined ? `"${focus}"` : 'Add a target search phrase',
+    },
+    {
+      id: 'keyword-in-title',
+      label: 'Target keyword used in SEO title',
+      passed: keywordInTitle,
+      detail: focusDefined
+        ? keywordInTitle
+          ? 'Matched in title'
+          : 'Include your primary keyword words in the SEO title'
+        : 'Set a primary keyword first',
+    },
+    {
+      id: 'keyword-in-desc',
+      label: 'Target keyword used in meta description',
+      passed: keywordInDesc,
+      detail: focusDefined
+        ? keywordInDesc
+          ? 'Matched in description'
+          : 'Work the primary keyword naturally into the description'
+        : 'Set a primary keyword first',
+    },
+    {
+      id: 'og-image',
+      label: 'Open Graph social preview image set',
+      passed: ogImageOk,
+      detail: ogImageOk ? 'Configured' : 'Add an OG image path',
+    },
+  ];
+
+  const passedCount = checks.filter((c) => c.passed).length;
+  return {
+    score: Math.round((passedCount / checks.length) * 100),
+    passedCount,
+    totalCount: checks.length,
+    checks,
+  };
+}
+
+/**
  * Sanitizes all URL, route, and image fields across a loaded or imported CMS state
  * to defend against unsafe schemes (javascript:, data:image/svg+xml, protocol-relative URLs).
  */
@@ -317,6 +424,8 @@ export function sanitizeCmsState(state: CmsState, fallback: CmsState): CmsState 
         state.siteSettings.headerCtaPath || '/contact',
         '/contact'
       ),
+      googleSiteVerification: sanitizeVerificationToken(state.siteSettings.googleSiteVerification),
+      bingSiteVerification: sanitizeVerificationToken(state.siteSettings.bingSiteVerification),
     },
     contact: {
       ...state.contact,

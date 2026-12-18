@@ -41,6 +41,8 @@ export const INITIAL_CMS_STATE: CmsState = {
     footerDescription:
       'Cape Town’s premier automotive detailing and vehicle protection specialists — paint correction, paint protection film (PPF), vinyl wraps, and ceramic coating.',
     copyrightText: 'Royal Detail 100. All rights reserved.',
+    googleSiteVerification: '',
+    bingSiteVerification: '',
   },
   contact: {
     phoneConfirmed: true,
@@ -709,6 +711,13 @@ export const INITIAL_CMS_STATE: CmsState = {
       ogDescription:
         'Precision paint restoration, PPF, vinyl wraps, and ceramic coating in Brackenfell, Cape Town.',
       ogImage: ASSETS.heroStudio,
+      focusKeyword: 'detailing Cape Town',
+      secondaryKeywords: [
+        'PPF Cape Town',
+        'ceramic coating Cape Town',
+        'vinyl wraps Cape Town',
+        'Brackenfell auto detailing',
+      ],
     },
     {
       path: '/services',
@@ -722,6 +731,8 @@ export const INITIAL_CMS_STATE: CmsState = {
       ogDescription:
         'Four specialist automotive protection and restoration services tailored to Cape Town vehicles.',
       ogImage: ASSETS.heroStudio,
+      focusKeyword: 'detailing services Cape Town',
+      secondaryKeywords: ['paint correction', 'paint protection film', 'vinyl wraps', 'ceramic coating'],
     },
     ...BASE_SERVICES.map((svc) => ({
       path: svc.path,
@@ -733,45 +744,53 @@ export const INITIAL_CMS_STATE: CmsState = {
       ogTitle: svc.metaTitle,
       ogDescription: svc.metaDescription,
       ogImage: svc.image,
+      focusKeyword: `${svc.shortName.toLowerCase()} Cape Town`,
+      secondaryKeywords: [svc.name, 'Brackenfell', 'Cape Town vehicle protection'],
     })),
     {
       path: '/gallery',
       label: 'Gallery & Portfolio',
-      seoTitle: 'Gallery & Portfolio | Royal Detail 100 Cape Town',
+      seoTitle: 'Detailing Gallery & Portfolio | Royal Detail 100 Cape Town',
       metaDescription:
-        'Browse categorized demonstration photography across detailing, paint correction, PPF, vinyl wraps, ceramic coating, and interior care for Royal Detail 100.',
+        'Browse our Cape Town automotive detailing portfolio across paint correction, PPF, vinyl wraps, ceramic coating, and interior restoration at Royal Detail 100.',
       canonicalPath: '/gallery',
       noIndex: false,
       ogTitle: 'Gallery & Portfolio | Royal Detail 100',
       ogDescription:
         'Explore automotive detailing, paint correction, PPF, vinyl wrap, and ceramic coating studio visuals.',
       ogImage: ASSETS.vinylWrap,
+      focusKeyword: 'detailing portfolio Cape Town',
+      secondaryKeywords: ['paint correction gallery', 'PPF portfolio', 'vinyl wrap finishes'],
     },
     {
       path: '/comparisons',
       label: 'Before & After Comparisons',
-      seoTitle: 'Before & After Comparisons | Royal Detail 100 Cape Town',
+      seoTitle: 'Before & After Detailing Comparisons | Royal Detail 100',
       metaDescription:
-        'Interactive before-and-after automotive comparison sliders demonstrating paint correction, satin vinyl wraps, and ceramic coating finishes at Royal Detail 100.',
+        'Interactive before-and-after detailing comparisons showing paint correction, satin vinyl wraps, and ceramic coating finishes by Royal Detail 100 in Cape Town.',
       canonicalPath: '/comparisons',
       noIndex: false,
       ogTitle: 'Before & After Comparisons | Royal Detail 100',
       ogDescription:
         'Compare paint correction, vinyl colour changes, and ceramic surface finishes interactively.',
       ogImage: ASSETS.swirlsAfter,
+      focusKeyword: 'before and after detailing',
+      secondaryKeywords: ['paint correction results', 'swirl mark removal', 'vinyl wrap transformation'],
     },
     {
       path: '/blog',
       label: 'Blog (Detailing Insights)',
-      seoTitle: 'Detailing Insights | Royal Detail 100 Cape Town',
+      seoTitle: 'Auto Detailing Blog & Guides | Royal Detail 100 Cape Town',
       metaDescription:
-        'Expert guides on PPF, ceramic coatings, vinyl wrapping, and paint correction from Royal Detail 100 in Brackenfell, Cape Town.',
+        'Expert auto detailing blog guides on PPF, ceramic coatings, vinyl wrapping, and paint correction from Royal Detail 100 in Brackenfell, Cape Town.',
       canonicalPath: '/blog',
       noIndex: false,
       ogTitle: 'Detailing Insights | Royal Detail 100',
       ogDescription:
         'Practical guides on auto detailing, paint protection film (PPF), ceramic coating, and vinyl wraps for Cape Town drivers.',
       ogImage: '/src/assets/images/blog/auto-detailing-snow-foam-studio.webp',
+      focusKeyword: 'auto detailing blog',
+      secondaryKeywords: ['PPF guide', 'ceramic coating myths', 'vinyl wrapping tips'],
     },
     {
       path: '/about',
@@ -785,32 +804,38 @@ export const INITIAL_CMS_STATE: CmsState = {
       ogDescription:
         'Dedicated automotive paint restoration and vehicle protection craft in Brackenfell, Cape Town.',
       ogImage: ASSETS.heroStudio,
+      focusKeyword: 'Royal Detail 100 Cape Town',
+      secondaryKeywords: ['Brackenfell car detailing', 'vehicle protection specialists'],
     },
     {
       path: '/contact',
       label: 'Contact & Location',
-      seoTitle: 'Contact & Booking | Royal Detail 100 Cape Town',
+      seoTitle: 'Contact & Car Detailing Booking | Royal Detail 100 Cape Town',
       metaDescription:
-        'Book automotive detailing, paint correction, PPF, vinyl wraps, or ceramic coating with Royal Detail 100 in Brackenfell, Cape Town. Call 067 815 7949.',
+        'Contact Royal Detail 100 for car detailing booking, paint correction, PPF, vinyl wraps, or ceramic coating in Brackenfell, Cape Town. Call 067 815 7949.',
       canonicalPath: '/contact',
       noIndex: false,
       ogTitle: 'Contact Royal Detail 100 | Cape Town',
       ogDescription:
         'Call or WhatsApp 067 815 7949 or prepare a tailored vehicle quote enquiry.',
       ogImage: ASSETS.heroStudio,
+      focusKeyword: 'car detailing booking Cape Town',
+      secondaryKeywords: ['Brackenfell detailing quote', 'WhatsApp detailing enquiry'],
     },
     {
       path: '/privacy-policy',
       label: 'Privacy Policy',
       seoTitle: 'Privacy Policy | Royal Detail 100 Cape Town',
       metaDescription:
-        'POPIA-aligned Privacy Policy for Royal Detail 100 covering direct enquiries, local preferences, and analytics disclosures.',
+        'POPIA-aligned Privacy Policy for Royal Detail 100 in Cape Town covering direct vehicle enquiries, browser preferences, and data protection practices.',
       canonicalPath: '/privacy-policy',
       noIndex: false,
       ogTitle: 'Privacy Policy | Royal Detail 100',
       ogDescription:
         'How Royal Detail 100 handles personal information under South Africa’s POPIA framework.',
       ogImage: ASSETS.heroStudio,
+      focusKeyword: 'Royal Detail 100 privacy policy',
+      secondaryKeywords: ['POPIA compliance', 'South Africa data privacy'],
     },
   ],
   blogPosts: MIGRATED_BLOG_POSTS,
